@@ -152,7 +152,7 @@ corpus's life:
 | **Report** | `--html`: one file, no build step, no external request |
 | **TUI** | `mechanics tui` — the always-open view: drift, issues, runs, proposals, updates |
 | **Agents** | `claude`, `codex`, `qwen`, `ollama`, `lmstudio` — harnesses edit directly, models edit through a validated protocol |
-| **Gaps** | the five gap classes as predicates, each tagged `auto` (one correct answer) or `propose` (a judgment) — `gaps --fix` applies the first kind and refuses the rest in code |
+| **Gaps** | eight gap classes as predicates, each tagged `auto` (one correct answer) or `propose` (a judgment) — `gaps --fix` applies the first kind and refuses the rest in code |
 | **[Decisions](./spec/docket-1.md#decision-records)** | `.docket/decisions/` — ADRs retrievable by the file you are about to touch; an accepted record whose `affects.paths` matches nothing fails `check`, and two open runs deciding about one subsystem get flagged |
 | **[docket/1](./spec/docket-1.md)** | the run protocol — work orders with checkable exit criteria and an append-only event log, with [executable conformance vectors](./spec/docket-1.vectors.json) |
 | **[Plugin](./plugin/)** | three Claude Code skills: init, verify, gaps |
@@ -191,6 +191,44 @@ to this repository and the commit it was built from. `repository` in a
 package.json is a claim anyone can make; the attestation is the part that can
 be checked. There is no publish token to leak or rotate — npm verifies the
 workflow's OIDC identity directly.
+
+## Developing
+
+```bash
+bun install --frozen-lockfile   # bun ≥ 1.2
+bun run lint                    # biome check .
+bun run typecheck               # tsc --noEmit -p tsconfig.json
+bun run test                    # vitest run — 13 skips are expected
+bun run build                   # dist/cli.js, the bundled Node bin
+node dist/cli.js --help
+bun run docs:shots              # regenerate docs/images/ (needs agent-browser)
+```
+
+[CI](./.github/workflows/ci.yml) runs those checks, then packs the tarball,
+installs it into a scratch project and drives [`template/`](./template) through
+the installed CLI, starts `dist/cli.js` under plain Node, and lints the workflows
+with zizmor and actionlint. A release is a `v<version>` tag matching
+`package.json`; [`release.yml`](./.github/workflows/release.yml) gates and
+publishes it. The docs site is [`site/`](./site) (Astro + Starlight, its own
+lockfile), deployed to GitHub Pages by
+[`pages.yml`](./.github/workflows/pages.yml) on every push to `main`:
+
+```bash
+cd site && bun install --frozen-lockfile && bun run build
+```
+
+| Path | |
+|---|---|
+| `*.ts` at the root | the source, flat, each module with its `<module>.test.ts` beside it |
+| [`spec/`](./spec) | the docket/1 specification and its conformance vectors |
+| [`template/`](./template) | what `mechanics init` writes |
+| [`examples/perch/`](./examples/perch) | the worked mid-life corpus the screenshots come from |
+| `fixtures/` | synthetic repo trees for the unit tests |
+| [`plugin/`](./plugin) | the Claude Code skills |
+| `scripts/` | build banner and screenshot generator |
+| [`site/`](./site) | the docs site at mechanics.hansenexus.dev |
+
+Conventions for contributors and coding agents are in [CLAUDE.md](./CLAUDE.md).
 
 ## Licence
 
